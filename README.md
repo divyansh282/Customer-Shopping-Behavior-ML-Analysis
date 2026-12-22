@@ -1,123 +1,167 @@
-# Customer Shopping Behavior Analysis
 
-An end-to-end analytics project on 3,900 retail customer transactions: data cleaning in **Python**, business analysis in **SQL**, and an interactive **Power BI** dashboard.
+# Customer Shopping Behavior Analysis & ML Segmentation
 
-![Customer Behavior Dashboard](dashboard.png)
+An end-to-end customer analytics project using Python, SQL, Power BI and machine learning to explore retail purchasing patterns, identify business opportunities and segment customers.
 
 ## Business Problem
 
-A retail business wants to understand who its customers are, what they buy, and which factors (subscriptions, discounts, shipping) relate to higher spending. This project answers those questions using purchase data and presents the results in a dashboard that non-technical users can explore. See `Business Problem Document.pdf` for the full context.
+The project investigates customer purchasing behavior to help a retail business understand spending patterns, product performance, subscriptions, discounts and opportunities for customer retention.
 
-**Questions explored**
-- Which product categories and items drive the most revenue?
-- Do subscribed customers spend more than non-subscribed customers?
-- How do discounts and shipping methods relate to purchase amount?
-- How is revenue split across gender and age groups?
-- How loyal is the customer base, based on previous purchases?
+### Business Questions
+
+- Which product categories contribute the most revenue?
+- How does subscription status relate to spending?
+- How do discounts and shipping methods relate to purchasing behavior?
+- Can customers be grouped into meaningful segments?
+- What targeted strategies could improve customer engagement?
 
 ## Dataset
 
-`customer_shopping_behavior.csv` contains 3,900 rows and 18 columns, including customer age and gender, item and category purchased, purchase amount (USD), location, size, color, season, review rating, subscription status, shipping type, discount and promo code use, previous purchases, payment method and purchase frequency.
+The dataset contains 3,900 customer records with 18 attributes, including demographics, purchase amount, product category, review ratings, subscription status and purchase history.
+
+Dataset: `customer_shopping_behavior.csv`
 
 ## Tools Used
 
 | Tool | Purpose |
-| --- | --- |
-| Python (Pandas) | Data loading, cleaning and feature creation |
-| Jupyter Notebook | Running and documenting the Python analysis |
-| SQL (PostgreSQL) | Business analysis queries |
-| Power BI | Interactive dashboard |
-| GitHub | Version control and documentation |
+|---|---|
+| Python (Pandas) | Data preparation and analysis |
+| PostgreSQL | Business queries |
+| Power BI | Interactive dashboards |
+| Scikit-learn | Machine learning |
+| Matplotlib & Seaborn | Data visualization |
+| Jupyter Notebook | Analysis and documentation |
+| GitHub | Project documentation |
 
 ## Project Workflow
 
-### 1. Data Cleaning and Preparation (Python)
-Done in `Customer_Shopping_Behavior_Analysis.ipynb`:
-- Reviewed the data with `head()`, `info()`, `describe()` and a missing-value check.
-- Found 37 missing values in `Review Rating` and filled them with the **median rating of the product category**.
-- Renamed columns to snake_case (for example `Purchase Amount (USD)` became `purchase_amount`).
-- Created `age_group` by splitting customers into four equal-sized age groups (Young Adult, Adult, Middle-aged, Senior).
-- Created `purchase_frequency_days` by converting purchase frequency labels (Weekly, Monthly, Quarterly and so on) into numbers of days.
-- Dropped `promo_code_used` after confirming it was identical to `discount_applied`.
-- Loaded the cleaned data into a database table named `customer` using SQLAlchemy.
+### 1. Data Cleaning and Preparation
+
+- Examined dataset structure and missing values.
+- Handled 37 missing review ratings.
+- Standardized column names.
+- Created age groups and purchase frequency features.
+- Removed redundant attributes.
+- Loaded the processed dataset into PostgreSQL.
 
 ### 2. SQL Analysis
-`customer_behavior_sql_queries.sql` contains 10 business queries using `GROUP BY`, aggregate functions, `CASE`, subqueries, CTEs and window functions (`ROW_NUMBER`):
 
-1. Revenue by gender
-2. Discount users who spent more than the average purchase amount
-3. Top 5 products by average review rating
-4. Average spend: Standard vs. Express shipping
-5. Subscribers vs. non-subscribers: customers, average spend and total revenue
-6. Top 5 products by share of purchases made with a discount
-7. Customer segments (New, Returning, Loyal) based on previous purchases
-8. Top 3 most purchased products within each category
-9. Subscription rate among repeat buyers (more than 5 previous purchases)
-10. Revenue contribution by age group
+Developed 10 business queries using aggregations, joins where applicable, subqueries, CTEs and window functions to investigate:
+
+- Customer spending patterns
+- Product and category performance
+- Discount usage
+- Subscription behavior
+- Customer segmentation
+- Revenue contribution
 
 ### 3. Power BI Dashboard
-`customer_behavior_dashboard.pbix` includes:
-- KPI cards: number of customers, average purchase amount, average review rating
-- Subscription split (donut chart)
-- Revenue and sales by category
-- Revenue and sales by age group
-- Filters for subscription status, gender, category and shipping type
+
+Developed an interactive dashboard to visualize:
+
+- Customer count and business KPIs
+- Category performance
+- Customer demographics
+- Subscription distribution
+- Purchase and revenue trends
+
+![Power BI Dashboard](dashboard.png)
+
+### 4. Machine Learning - Customer Segmentation
+
+Extended the analytics project using K-Means clustering to discover customer segments based on demographic and purchasing attributes.
+
+#### Methodology
+
+- Selected age, purchase amount and previous purchases as input features.
+- Standardized numerical features using StandardScaler.
+- Applied K-Means clustering to 3,900 customers.
+- Compared cluster configurations using the elbow method and silhouette score.
+- Selected six clusters with a silhouette score of 0.2913.
+- Visualized and interpreted the resulting customer segments.
+
+#### Customer Segmentation Results
+
+| Segment | Customers | Avg. Purchase Amount | Avg. Previous Purchases |
+|---|---:|---:|---:|
+| Young High Spenders | 622 | $81.65 | 16.04 |
+| Older Occasional Shoppers | 631 | $68.29 | 10.99 |
+| Young Repeat Shoppers | 668 | $54.53 | 39.80 |
+| Older Budget Shoppers | 686 | $37.42 | 33.33 |
+| High-Value Repeat Shoppers | 636 | $83.13 | 37.52 |
+| Low-Value Occasional Shoppers | 657 | $36.88 | 13.17 |
+
+[View Machine Learning Notebook](customer_segmentation_ml.ipynb)
 
 ## Key Findings
 
 | Metric | Result |
-| --- | --- |
+|---|---:|
+| Total customers | 3,900 |
 | Total revenue | $233,081 |
 | Average purchase amount | $59.76 |
 | Average review rating | 3.75 |
-| Subscribed customers | 27% (1,053 of 3,900) |
+| Subscribed customers | 27% |
+| ML customer segments | 6 |
+| Silhouette score | 0.2913 |
 
-- **Categories:** Clothing ($104K, 44.7% of revenue) and Accessories ($74K, 31.8%) together generate about 77% of revenue. Footwear contributes 15.5% and Outerwear 7.9%.
-- **Subscriptions:** Subscribers spend about the same per purchase as non-subscribers ($59.49 vs. $59.87). Repeat buyers subscribe at a similar rate (27.6%) to customers overall.
-- **Gender:** Male customers account for 67.7% of revenue, in line with making up about 68% of customers. Average spend is nearly equal ($59.54 male, $60.25 female).
-- **Age groups:** Young Adults contribute the most revenue (26.7%), but the gap to the other groups is small (23.9% to 25.4%).
-- **Discounts:** 43% of purchases used a discount. Discounted purchases were not larger on average ($59.28 vs. $60.13 without). Hats, Sneakers and Coats had the highest discount usage (about 49% to 50% of their purchases).
-- **Shipping:** Express averaged $60.48 per purchase vs. $58.46 for Standard, a difference of about 3%.
-- **Loyalty:** Under the segment definition used here (Loyal = more than 10 previous purchases), 80% of customers are Loyal, 18% Returning and 2% New.
+- Clothing accounts for approximately 45% of total revenue.
+- Subscribers and non-subscribers have similar average purchase amounts.
+- Discounted purchases do not show higher average spending.
+- High-Value Repeat Shoppers represent 16.3% of the dataset and have the highest average purchase amount of $83.13.
 
-## Business Implications
+## Business Recommendations
 
-- Spending is fairly uniform across customer groups, so growth is more likely to come from **category mix and retention** than from targeting one demographic.
-- Subscribers do not spend more per purchase, so the subscription program's value may lie in retention and purchase frequency rather than basket size. This would be worth testing.
-- Discounts did not increase average purchase size, which suggests reviewing whether broad discounts are worthwhile or whether more targeted promotions would work better.
+- Explore loyalty programs for high-value repeat shoppers.
+- Develop targeted re-engagement campaigns for customers with fewer previous purchases.
+- Explore cross-selling opportunities among repeat shoppers.
+- Evaluate targeted promotions instead of broad discount programs.
+- Validate proposed strategies through controlled A/B experiments.
+
+## Limitations
+
+- The silhouette score indicates modest separation between customer clusters.
+- The clustering model uses only three input features.
+- Segment names describe relative purchase patterns and do not establish customer profitability or loyalty.
+- Business recommendations require experimental validation.
 
 ## Repository Structure
 
-```
-Customer-shopping-behavior-analysis/
-├── Customer_Shopping_Behavior_Analysis.ipynb   # Python cleaning and preparation
-├── customer_behavior_sql_queries.sql           # 10 SQL business queries
-├── customer_shopping_behavior.csv              # Dataset
-├── customer_behavior_dashboard.pbix            # Power BI dashboard
-├── dashboard.png                               # Dashboard screenshot
-└── README.md
-```
+    Customer-shopping-behavior-analysis/
+    ├── Customer_Shopping_Behavior_Analysis.ipynb
+    ├── customer_segmentation_ml.ipynb
+    ├── customer_behavior_sql_queries.sql
+    ├── customer_shopping_behavior.csv
+    ├── customer_behavior_dashboard.pbix
+    ├── dashboard.png
+    └── README.md
 
 ## How to Run
 
-**Python analysis**
-```
-git clone https://github.com/divyansh282/Customer-shopping-behavior-analysis.git
-cd Customer-shopping-behavior-analysis
-pip install pandas jupyter
-jupyter notebook Customer_Shopping_Behavior_Analysis.ipynb
-```
-Run the cells in order. The cells that load data into PostgreSQL need your own database and password; replace the `your_password` placeholder. All other cells only need the CSV.
+### Python and Machine Learning
 
-**SQL analysis**
-1. Create a database in PostgreSQL Server.
-2. Load the cleaned data into a table named `customer` (the notebook does this), or import the CSV after applying the cleaning steps above.
-3. Run the queries in `customer_behavior_sql_queries.sql`. Some syntax (for example `::numeric`) is PostgreSQL-specific and may need adjusting for other databases.
+    pip install pandas numpy scikit-learn matplotlib seaborn jupyter
 
-**Power BI dashboard**
-1. Open `customer_behavior_dashboard.pbix` in Power BI Desktop.
-2. If prompted, update the data source path to the location of the CSV and refresh.
+Open the notebooks in Jupyter Notebook or VS Code and execute the cells sequentially.
+
+The original analytics notebook requires PostgreSQL configuration for database-related operations. The machine learning notebook only requires the CSV dataset and Python libraries.
+
+### SQL Analysis
+
+Import the prepared dataset into PostgreSQL and execute the queries in `customer_behavior_sql_queries.sql`.
+
+### Power BI
+
+Open `customer_behavior_dashboard.pbix` in Power BI Desktop and update the data source path if required.
 
 ## Skills Demonstrated
 
-Data cleaning and feature creation (Pandas) · SQL (aggregations, CASE, subqueries, CTEs, window functions) · Dashboard design (Power BI) · Turning data into business insights
+- Exploratory Data Analysis
+- Data Cleaning and Preprocessing
+- SQL and Business Analytics
+- Power BI Dashboarding
+- Unsupervised Machine Learning
+- K-Means Clustering
+- Model Evaluation
+- Customer Segmentation
+- Data-Driven Business Recommendations
